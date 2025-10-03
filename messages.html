@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Message your connections on Skill Connect - Stay in touch with your professional network">
+    <title>Messages - Skill Connect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+        integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* Additional styles for messages page */
+        .messages-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-xl) var(--spacing-md);
+            display: flex;
+            height: calc(100vh - 200px);
+            min-height: 500px;
+            background-color: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .conversation-list {
+            width: 300px;
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+        }
+
+        .conversation-item {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .conversation-item:hover,
+        .conversation-item.active {
+            background-color: var(--background-light);
+        }
+
+        .conversation-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--background-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-right: var(--spacing-md);
+            flex-shrink: 0;
+        }
+
+        .conversation-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .conversation-name {
+            font-weight: var(--font-weight-medium);
+            margin-bottom: var(--spacing-xs);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .conversation-preview {
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .conversation-time {
+            font-size: var(--font-size-xs);
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .conversation-unread {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            margin-left: var(--spacing-sm);
+        }
+
+        .message-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .message-header {
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .message-header-info {
+            margin-left: var(--spacing-md);
+        }
+
+        .message-header-name {
+            font-weight: var(--font-weight-medium);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .message-header-status {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+        }
+
+        .message-content {
+            flex: 1;
+            padding: var(--spacing-lg);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--border-radius-lg);
+            margin-bottom: var(--spacing-md);
+            position: relative;
+        }
+
+        .message-bubble.sent {
+            align-self: flex-end;
+            background-color: var(--primary-color);
+            color: white;
+            border-bottom-right-radius: 0;
+        }
+
+        .message-bubble.received {
+            align-self: flex-start;
+            background-color: var(--background-light);
+            border-bottom-left-radius: 0;
+        }
+
+        .message-time {
+            font-size: var(--font-size-xs);
+            color: var(--text-secondary);
+            margin-top: var(--spacing-xs);
+            text-align: right;
+        }
+
+        .message-bubble.sent .message-time {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .message-input {
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .message-input input {
+            flex: 1;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-full);
+            margin-right: var(--spacing-md);
+        }
+
+        .message-input button {
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--border-radius-full);
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: var(--spacing-xl);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-md);
+        }
+
+        @media (max-width: 768px) {
+            .messages-container {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .conversation-list {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                max-height: 300px;
+            }
+
+            .message-area {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>Skill<span>Connect</span></h1>
+            </div>
+            <nav class="main-nav">
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="skill-matching.html">Skill Matching</a></li>
+                    <li><a href="connections.html">Connections</a></li>
+                    <li><a href="messages.html" class="active">Messages</a></li>
+                </ul>
+                <div class="auth-buttons logged-in">
+                    <div class="user-menu">
+                        <div class="user-avatar">JS</div>
+                        <div class="user-dropdown">
+                            <a href="profile.html" class="dropdown-item">Profile</a>
+                            <a href="#" class="dropdown-item" id="logout-btn">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="section-header">
+                <h2>Messages</h2>
+                <p>Stay connected with your professional network</p>
+            </div>
+
+            <div class="messages-container">
+                <!-- Conversation List -->
+                <div class="conversation-list" id="conversation-list">
+                    <!-- Conversation items will be dynamically inserted here -->
+                </div>
+
+                <!-- Message Area -->
+                <div class="message-area" id="message-area">
+                    <!-- Empty state when no conversation is selected -->
+                    <div class="empty-state" id="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h3>Your Messages</h3>
+                        <p>Select a conversation to start messaging</p>
+                    </div>
+
+                    <!-- Conversation view (hidden initially) -->
+                    <div id="conversation-view" style="display: none; flex: 1; display: flex; flex-direction: column;">
+                        <div class="message-header" id="message-header">
+                            <!-- Header content will be dynamically inserted here -->
+                        </div>
+
+                        <div class="message-content" id="message-content">
+                            <!-- Message bubbles will be dynamically inserted here -->
+                        </div>
+
+                        <div class="message-input">
+                            <input type="text" id="message-input-field" placeholder="Type a message...">
+                            <button class="btn btn-primary" id="send-message-btn">
+                                <i class="fas fa-paper-plane"></i> Send
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Skill Connect</h3>
+                    <p>Connecting professionals through skills</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Features</h3>
+                    <ul>
+                        <li><a href="skill-matching.html">Skill Matching</a></li>
+                        <li><a href="connections.html">Connections</a></li>
+                        <li><a href="messages.html">Messaging</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Legal</h3>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li><a href="mailto:info@skillconnect.com">info@skillconnect.com</a></li>
+                        <li><a href="tel:+1234567890">+1 (234) 567-890</a></li>
+                    </ul>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 Skill Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Check if user is logged in
+            if (!checkAuth()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Get current user data
+            const currentUser = JSON.parse(localStorage.getItem('userData'));
+
+            // Set user avatar initials
+            const userAvatarElement = document.querySelector('.user-avatar');
+            if (currentUser.name) {
+                const nameParts = currentUser.name.split(' ');
+                const initials = nameParts.length > 1
+                    ? `${nameParts[0][0]}${nameParts[1][0]}`
+                    : nameParts[0][0];
+                userAvatarElement.textContent = initials;
+            }
+
+            // Sample conversation data for demonstration
+            const sampleConversations = [
+                {
+                    id: 1,
+                    user: {
+                        id: 101,
+                        name: 'Sarah Johnson',
+                        title: 'UX/UI Designer',
+                        status: 'online'
+                    },
+                    messages: [
+                        {
+                            id: 1,
+                            sender: 101,
+                            text: 'Hi there! I saw your profile and I think we could collaborate on some projects.',
+                            timestamp: new Date(Date.now() - 86400000).toISOString() // 1 day ago
+                        },
+                        {
+                            id: 2,
+                            sender: 'current',
+                            text: 'Hello Sarah! Thanks for reaching out. What kind of projects did you have in mind?',
+                            timestamp: new Date(Date.now() - 82800000).toISOString() // 23 hours ago
+                        },
+                        {
+                            id: 3,
+                            sender: 101,
+                            text: 'I\'m working on a new mobile app that needs both UX design and frontend development. Would you be interested?',
+                            timestamp: new Date(Date.now() - 79200000).toISOString() // 22 hours ago
+                        },
+                        {
+                            id: 4,
+                            sender: 'current',
+                            text: 'That sounds interesting! I\'d love to hear more details about the project.',
+                            timestamp: new Date(Date.now() - 75600000).toISOString() // 21 hours ago
+                        },
+                        {
+                            id: 5,
+                            sender: 101,
+                            text: 'Great! Let me put together a brief overview and I\'ll share it with you tomorrow. Looking forward to potentially working together!',
+                            timestamp: new Date(Date.now() - 72000000).toISOString() // 20 hours ago
+                        }
+                    ],
+                    lastMessage: {
+                        text: 'Great! Let me put together a brief overview and I\'ll share it with you tomorrow. Looking forward to potentially working together!',
+                        timestamp: new Date(Date.now() - 72000000).toISOString(),
+                        unread: true
+                    }
+                },
+                {
+                    id: 2,
+                    user: {
+                        id: 102,
+                        name: 'Michael Chen',
+                        title: 'Full Stack Developer',
+                        status: 'offline'
+                    },
+                    messages: [
+                        {
+                            id: 1,
+                            sender: 'current',
+                            text: 'Hey Michael, I saw you have experience with React and Node.js. I\'m working on a project that uses both technologies.',
+                            timestamp: new Date(Date.now() - 259200000).toISOString() // 3 days ago
+                        },
+                        {
+                            id: 2,
+                            sender: 102,
+                            text: 'Hi! Yes, I\'ve been working with the MERN stack for about 3 years now. What kind of project are you working on?',
+                            timestamp: new Date(Date.now() - 172800000).toISOString() // 2 days ago
+                        },
+                        {
+                            id: 3,
+                            sender: 'current',
+                            text: 'It\'s a platform for freelancers to find projects. I\'m having some issues with state management in React. Would you have time for a quick call to discuss?',
+                            timestamp: new Date(Date.now() - 86400000).toISOString() // 1 day ago
+                        }
+                    ],
+                    lastMessage: {
+                        text: 'It\'s a platform for freelancers to find projects. I\'m having some issues with state management in React. Would you have time for a quick call to discuss?',
+                        timestamp: new Date(Date.now() - 86400000).toISOString(),
+                        unread: false
+                    }
+                },
+                {
+                    id: 3,
+                    user: {
+                        id: 103,
+                        name: 'Emily Rodriguez',
+                        title: 'Product Manager',
+                        status: 'away'
+                    },
+                    messages: [
+                        {
+                            id: 1,
+                            sender: 103,
+                            text: 'Hello! I\'m organizing a tech meetup next month and would love to have you as a speaker. Would you be interested?',
+                            timestamp: new Date(Date.now() - 432000000).toISOString() // 5 days ago
+                        },
+                        {
+                            id: 2,
+                            sender: 'current',
+                            text: 'Hi Emily! That sounds like a great opportunity. What topic would you like me to speak about?',
+                            timestamp: new Date(Date.now() - 345600000).toISOString() // 4 days ago
+                        },
+                        {
+                            id: 3,
+                            sender: 103,
+                            text: 'We\'re focusing on modern web development techniques. Your expertise in JavaScript frameworks would be perfect!',
+                            timestamp: new Date(Date.now() - 259200000).toISOString() // 3 days ago
+                        }
+                    ],
+                    lastMessage: {
+                        text: 'We\'re focusing on modern web development techniques. Your expertise in JavaScript frameworks would be perfect!',
+                        timestamp: new Date(Date.now() - 259200000).toISOString(),
+                        unread: false
+                    }
+                }
+            ];
+
+            // Get URL parameters to check if a specific conversation should be opened
+            const urlParams = new URLSearchParams(window.location.search);
+            const userIdParam = urlParams.get('user');
+
+            // Display conversations
+            displayConversations();
+
+            // If user ID is provided in URL, open that conversation
+            if (userIdParam) {
+                const conversation = sampleConversations.find(conv => conv.user.id === parseInt(userIdParam));
+                if (conversation) {
+                    openConversation(conversation);
+                }
+            }
+
+            // Add event listener for send button
+            document.getElementById('send-message-btn').addEventListener('click', sendMessage);
+
+            // Add event listener for enter key in message input
+            document.getElementById('message-input-field').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            function displayConversations() {
+                const conversationList = document.getElementById('conversation-list');
+                conversationList.innerHTML = '';
+
+                sampleConversations.forEach(conversation => {
+                    const conversationItem = createConversationItem(conversation);
+                    conversationList.appendChild(conversationItem);
+                });
+            }
+
+            function createConversationItem(conversation) {
+                const item = document.createElement('div');
+                item.className = 'conversation-item';
+                item.setAttribute('data-conversation-id', conversation.id);
+
+                // Create initials for avatar
+                const nameParts = conversation.user.name.split(' ');
+                const initials = nameParts.length > 1
+                    ? `${nameParts[0][0]}${nameParts[1][0]}`
+                    : nameParts[0][0];
+
+                // Format timestamp
+                const timestamp = formatTimestamp(new Date(conversation.lastMessage.timestamp));
+
+                item.innerHTML = `
+                    <div class="conversation-avatar">${initials}</div>
+                    <div class="conversation-info">
+                        <div class="conversation-name">${conversation.user.name}</div>
+                        <div class="conversation-preview">${conversation.lastMessage.text}</div>
+                    </div>
+                    <div>
+                        <div class="conversation-time">${timestamp}</div>
+                        ${conversation.lastMessage.unread ? '<div class="conversation-unread"></div>' : ''}
+                    </div>
+                `;
+
+                // Add click event to open conversation
+                item.addEventListener('click', function () {
+                    // Remove active class from all items
+                    document.querySelectorAll('.conversation-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+
+                    // Add active class to clicked item
+                    this.classList.add('active');
+
+                    // Mark as read
+                    conversation.lastMessage.unread = false;
+                    this.querySelector('.conversation-unread')?.remove();
+
+                    // Open conversation
+                    openConversation(conversation);
+                });
+
+                return item;
+            }
+
+            function openConversation(conversation) {
+                // Hide empty state and show conversation view
+                document.getElementById('empty-state').style.display = 'none';
+                document.getElementById('conversation-view').style.display = 'flex';
+
+                // Set conversation header
+                const messageHeader = document.getElementById('message-header');
+                const nameParts = conversation.user.name.split(' ');
+                const initials = nameParts.length > 1
+                    ? `${nameParts[0][0]}${nameParts[1][0]}`
+                    : nameParts[0][0];
+
+                messageHeader.innerHTML = `
+                    <div class="conversation-avatar">${initials}</div>
+                    <div class="message-header-info">
+                        <div class="message-header-name">${conversation.user.name}</div>
+                        <div class="message-header-status">
+                            <span class="status-indicator ${conversation.user.status}"></span>
+                            ${conversation.user.status === 'online' ? 'Online' :
+                        conversation.user.status === 'away' ? 'Away' : 'Offline'}
+                        </div>
+                    </div>
+                `;
+
+                // Display messages
+                displayMessages(conversation);
+
+                // Store current conversation ID
+                document.getElementById('message-input-field').setAttribute('data-conversation-id', conversation.id);
+            }
+
+            function displayMessages(conversation) {
+                const messageContent = document.getElementById('message-content');
+                messageContent.innerHTML = '';
+
+                conversation.messages.forEach(message => {
+                    const messageElement = createMessageBubble(message);
+                    messageContent.appendChild(messageElement);
+                });
+
+                // Scroll to bottom
+                messageContent.scrollTop = messageContent.scrollHeight;
+            }
+
+            function createMessageBubble(message) {
+                const bubble = document.createElement('div');
+                bubble.className = `message-bubble ${message.sender === 'current' ? 'sent' : 'received'}`;
+
+                // Format timestamp
+                const timestamp = formatTimestamp(new Date(message.timestamp));
+
+                bubble.innerHTML = `
+                    <div class="message-text">${message.text}</div>
+                    <div class="message-time">${timestamp}</div>
+                `;
+
+                return bubble;
+            }
+
+            function sendMessage() {
+                const inputField = document.getElementById('message-input-field');
+                const messageText = inputField.value.trim();
+
+                if (messageText === '') return;
+
+                // Get current conversation ID
+                const conversationId = parseInt(inputField.getAttribute('data-conversation-id'));
+
+                // Find conversation
+                const conversation = sampleConversations.find(conv => conv.id === conversationId);
+
+                if (conversation) {
+                    // Create new message
+                    const newMessage = {
+                        id: conversation.messages.length + 1,
+                        sender: 'current',
+                        text: messageText,
+                        timestamp: new Date().toISOString()
+                    };
+
+                    // Add message to conversation
+                    conversation.messages.push(newMessage);
+
+                    // Update last message
+                    conversation.lastMessage = {
+                        text: messageText,
+                        timestamp: newMessage.timestamp,
+                        unread: false
+                    };
+
+                    // Create message bubble
+                    const messageElement = createMessageBubble(newMessage);
+                    document.getElementById('message-content').appendChild(messageElement);
+
+                    // Scroll to bottom
+                    document.getElementById('message-content').scrollTop = document.getElementById('message-content').scrollHeight;
+
+                    // Clear input field
+                    inputField.value = '';
+
+                    // Refresh conversation list to update preview
+                    displayConversations();
+
+                    // Re-add active class to current conversation
+                    document.querySelector(`.conversation-item[data-conversation-id="${conversationId}"]`).classList.add('active');
+
+                    // Simulate response after 1-3 seconds
+                    if (Math.random() > 0.3) { // 70% chance of getting a response
+                        setTimeout(() => {
+                            simulateResponse(conversation);
+                        }, 1000 + Math.random() * 2000);
+                    }
+                }
+            }
+
+            function simulateResponse(conversation) {
+                // Sample responses
+                const responses = [
+                    "That sounds great!",
+                    "I'll get back to you on that soon.",
+                    "Thanks for the information.",
+                    "I'd be happy to discuss this further.",
+                    "Let me check my schedule and get back to you.",
+                    "Interesting point! I hadn't thought of it that way.",
+                    "I agree with your approach.",
+                    "Could you provide more details?",
+                    "I'm available next week if you want to meet.",
+                    "Let's connect on a video call to discuss this."
+                ];
+
+                // Select random response
+                const responseText = responses[Math.floor(Math.random() * responses.length)];
+
+                // Create new message
+                const newMessage = {
+                    id: conversation.messages.length + 1,
+                    sender: conversation.user.id,
+                    text: responseText,
+                    timestamp: new Date().toISOString()
+                };
+
+                // Add message to conversation
+                conversation.messages.push(newMessage);
+
+                // Update last message
+                conversation.lastMessage = {
+                    text: responseText,
+                    timestamp: newMessage.timestamp,
+                    unread: true
+                };
+
+                // If this conversation is currently open
+                if (document.getElementById('message-input-field').getAttribute('data-conversation-id') == conversation.id) {
+                    // Create message bubble
+                    const messageElement = createMessageBubble(newMessage);
+                    document.getElementById('message-content').appendChild(messageElement);
+
+                    // Scroll to bottom
+                    document.getElementById('message-content').scrollTop = document.getElementById('message-content').scrollHeight;
+
+                    // Mark as read since conversation is open
+                    conversation.lastMessage.unread = false;
+                }
+
+                // Refresh conversation list to update preview
+                displayConversations();
+
+                // Re-add active class to current conversation if it's open
+                const currentConversationId = document.getElementById('message-input-field').getAttribute('data-conversation-id');
+                if (currentConversationId) {
+                    document.querySelector(`.conversation-item[data-conversation-id="${currentConversationId}"]`)?.classList.add('active');
+                }
+            }
+
+            function formatTimestamp(date) {
+                const now = new Date();
+                const diff = now - date;
+                const seconds = Math.floor(diff / 1000);
+                const minutes = Math.floor(seconds / 60);
+                const hours = Math.floor(minutes / 60);
+                const days = Math.floor(hours / 24);
+
+                if (days > 7) {
+                    // Format as MM/DD/YYYY
+                    return `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
+                } else if (days > 0) {
+                    return `${days}d ago`;
+                } else if (hours > 0) {
+                    return `${hours}h ago`;
+                } else if (minutes > 0) {
+                    return `${minutes}m ago`;
+                } else {
+                    return 'Just now';
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

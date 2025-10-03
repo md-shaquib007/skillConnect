@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Register for Skill Connect - Connect with others based on skills">
+    <title>Register - Skill Connect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+        integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* Additional styles for multi-step form */
+        .form-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .form-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .form-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            right: -50%;
+            width: 100%;
+            height: 2px;
+            background-color: var(--border-color);
+            z-index: 1;
+        }
+
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: var(--background-light);
+            border: 2px solid var(--border-color);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--spacing-sm);
+            position: relative;
+            z-index: 2;
+        }
+
+        .form-step.active .step-number {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .form-step.completed .step-number {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+            color: white;
+        }
+
+        .form-step.completed:not(:last-child)::after {
+            background-color: var(--secondary-color);
+        }
+
+        .form-step-title {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            margin-bottom: 0;
+        }
+
+        .form-step.active .form-step-title {
+            color: var(--primary-color);
+            font-weight: var(--font-weight-medium);
+        }
+
+        .form-step.completed .form-step-title {
+            color: var(--secondary-color);
+        }
+
+        .form-page {
+            display: none;
+        }
+
+        .form-page.active {
+            display: block;
+        }
+
+        .form-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: var(--spacing-xl);
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        .skill-checkbox {
+            display: none;
+        }
+
+        .skill-label {
+            display: block;
+            padding: var(--spacing-md);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .skill-checkbox:checked+.skill-label {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>Skill<span>Connect</span></h1>
+            </div>
+            <nav class="main-nav">
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="skill-matching.html">Skill Matching</a></li>
+                    <li><a href="connections.html">Connections</a></li>
+                    <li><a href="messages.html">Messages</a></li>
+                </ul>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn btn-outline">Login</a>
+                    <a href="register.html" class="btn btn-primary active">Register</a>
+                </div>
+            </nav>
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="form-container">
+            <h2 class="form-title">Create Your Account</h2>
+
+            <div class="form-steps">
+                <div class="form-step active" data-step="1">
+                    <div class="step-number">1</div>
+                    <p class="form-step-title">Account</p>
+                </div>
+                <div class="form-step" data-step="2">
+                    <div class="step-number">2</div>
+                    <p class="form-step-title">Personal Info</p>
+                </div>
+                <div class="form-step" data-step="3">
+                    <div class="step-number">3</div>
+                    <p class="form-step-title">Skills</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <form id="register-form">
+                    <!-- Step 1: Account Information -->
+                    <div class="form-page active" data-page="1">
+                        <div class="form-group">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" id="email" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" id="password" class="form-input" required>
+                            <div class="form-hint">Password must be at least 8 characters long</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword" class="form-label">Confirm Password</label>
+                            <input type="password" id="confirmPassword" class="form-input" required>
+                        </div>
+                        <div class="form-navigation">
+                            <div></div> <!-- Empty div for flex spacing -->
+                            <button type="button" class="btn btn-primary next-step" data-next="2">Next</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Personal Information -->
+                    <div class="form-page" data-page="2">
+                        <div class="form-group">
+                            <label for="name" class="form-label">Full Name</label>
+                            <input type="text" id="name" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="title" class="form-label">Professional Title</label>
+                            <input type="text" id="title" class="form-input"
+                                placeholder="e.g. Software Developer, Designer, etc.">
+                        </div>
+                        <div class="form-group">
+                            <label for="bio" class="form-label">Bio</label>
+                            <textarea id="bio" class="form-input" rows="4"
+                                placeholder="Tell us about yourself"></textarea>
+                        </div>
+                        <div class="form-navigation">
+                            <button type="button" class="btn btn-outline prev-step" data-prev="1">Previous</button>
+                            <button type="button" class="btn btn-primary next-step" data-next="3">Next</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Skills -->
+                    <div class="form-page" data-page="3">
+                        <div class="form-group">
+                            <label class="form-label">Select Your Skills</label>
+                            <div class="skills-grid animate-fadeIn">
+                                <div>
+                                    <input type="checkbox" id="skill-html" name="skills" value="HTML"
+                                        class="skill-checkbox">
+                                    <label for="skill-html" class="skill-label">HTML</label>
+                                </div>
+                                <div>
+                                    <input type="checkbox" id="skill-css" name="skills" value="CSS"
+                                        class="skill-checkbox">
+                                    <label for="skill-css" class="skill-label">CSS</label>
+                                </div>
+                                <div>
+                                    <input type="checkbox" id="skill-javascript" name="skills" value="JavaScript"
+                                        class="skill-checkbox">
+                                    <label for="skill-javascript" class="skill-label">JavaScript</label>
+                                </div>
+                                <div>
+                                    <input type="checkbox" id="skill-react" name="skills" value="React"
+                                        class="skill-checkbox">
+                                    <label for="skill-react" class="skill-label">React</label>
+                                </div>
+                                <div>
+                                    <input type="checkbox" id="skill-node" name="skills" value="Node.js"
+                                        class="skill-checkbox">
+                                    <label for="skill-node" class="skill-label">Node.js</label>
+                                </div>
+                                <div>
+                                    <input type="checkbox" id="skill-python" name="skills" value="Python"
+                                        class="skill-checkbox">
+                                    <label for="skill-python" class="skill-label">Python</label>
+                                </div>
+                                <div>
+                                    <input type="checkbox" id="skill-java" name="skills" value="Java"
+                                        class="skill-checkbox">
+                                    <label for="skill-java" class="skill-label">Java</label>
+                                </div>
+                                <div>
+                                    <input type="checkbox" id="skill-design" name="skills" value="UI/UX Design"
+                                        class="skill-checkbox">
+                                    <label for="skill-design" class="skill-label">UI/UX Design</label>
+                                </div>
+                                <div>
+                                    <input type="checkbox" id="skill-product" name="skills" value="Product Management"
+                                        class="skill-checkbox">
+                                    <label for="skill-product" class="skill-label">Product Management</label>
+                                </div>
+                                <div>
+                                    <input type="checkbox" id="skill-marketing" name="skills" value="Digital Marketing"
+                                        class="skill-checkbox">
+                                    <label for="skill-marketing" class="skill-label">Digital Marketing</label>
+                                </div>
+                                <div>
+                                    <input type="checkbox" id="skill-data" name="skills" value="Data Science"
+                                        class="skill-checkbox">
+                                    <label for="skill-data" class="skill-label">Data Science</label>
+                                </div>
+                                <div>
+                                    <input type="checkbox" id="skill-ai" name="skills" value="AI/ML"
+                                        class="skill-checkbox">
+                                    <label for="skill-ai" class="skill-label">AI/ML</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="looking-for" class="form-label">What are you looking for?</label>
+                            <select id="looking-for" class="form-input">
+                                <option value="">Select what you're looking for...</option>
+                                <option value="HTML">HTML</option>
+                                <option value="CSS">CSS</option>
+                                <option value="JavaScript">JavaScript</option>
+                                <option value="React">React</option>
+                                <option value="Node.js">Node.js</option>
+                                <option value="Python">Python</option>
+                                <option value="Java">Java</option>
+                                <option value="UI/UX Design">UI/UX Design</option>
+                                <option value="Product Management">Product Management</option>
+                                <option value="Digital Marketing">Digital Marketing</option>
+                                <option value="Data Science">Data Science</option>
+                                <option value="AI/ML">AI/ML</option>
+                            </select>
+                        </div>
+                        <div class="form-navigation">
+                            <button type="button" class="btn btn-outline prev-step" data-prev="2">Previous</button>
+                            <button type="submit" class="btn btn-primary animate-pulse">Create Account</button>
+                        </div>
+                        <div id="registration-success" class="success-message" style="display: none;">
+                            <i class="fas fa-check-circle"></i>
+                            <p>Account created successfully! Redirecting to your profile...</p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="form-footer">
+                <p>Already have an account? <a href="login.html">Login</a></p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Skill Connect</h3>
+                    <p>Connecting professionals through skills</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Features</h3>
+                    <ul>
+                        <li><a href="skill-matching.html">Skill Matching</a></li>
+                        <li><a href="connections.html">Connections</a></li>
+                        <li><a href="messages.html">Messaging</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Legal</h3>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li><a href="mailto:info@skillconnect.com">info@skillconnect.com</a></li>
+                        <li><a href="tel:+1234567890">+1 (234) 567-890</a></li>
+                    </ul>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 Skill Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Multi-step form navigation
+        document.addEventListener('DOMContentLoaded', function () {
+            const nextButtons = document.querySelectorAll('.next-step');
+            const prevButtons = document.querySelectorAll('.prev-step');
+            const formPages = document.querySelectorAll('.form-page');
+            const formSteps = document.querySelectorAll('.form-step');
+            const registerForm = document.getElementById('register-form');
+            const successMessage = document.getElementById('registration-success');
+
+            // Next button click handler
+            nextButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const currentPage = document.querySelector('.form-page.active');
+                    const currentStep = document.querySelector('.form-step.active');
+                    const nextPageNum = this.getAttribute('data-next');
+                    const nextPage = document.querySelector(`.form-page[data-page="${nextPageNum}"]`);
+                    const nextStep = document.querySelector(`.form-step[data-step="${nextPageNum}"]`);
+
+                    // Validate current page fields
+                    const requiredFields = currentPage.querySelectorAll('[required]');
+                    let isValid = true;
+
+                    requiredFields.forEach(field => {
+                        if (!field.value.trim()) {
+                            isValid = false;
+                            field.classList.add('error');
+
+                            // Add error message if it doesn't exist
+                            let errorElement = field.nextElementSibling;
+                            if (!errorElement || !errorElement.classList.contains('form-error')) {
+                                errorElement = document.createElement('div');
+                                errorElement.className = 'form-error';
+                                errorElement.textContent = 'This field is required';
+                                field.parentNode.insertBefore(errorElement, field.nextSibling);
+                            }
+                        } else {
+                            field.classList.remove('error');
+
+                            // Remove error message if it exists
+                            const errorElement = field.nextElementSibling;
+                            if (errorElement && errorElement.classList.contains('form-error')) {
+                                errorElement.remove();
+                            }
+                        }
+                    });
+
+                    // Check password fields if they exist
+                    const password = currentPage.querySelector('#password');
+                    const confirmPassword = currentPage.querySelector('#confirmPassword');
+
+                    if (password && confirmPassword && password.value && confirmPassword.value) {
+                        if (password.value !== confirmPassword.value) {
+                            isValid = false;
+                            confirmPassword.classList.add('error');
+
+                            // Add error message if it doesn't exist
+                            let errorElement = confirmPassword.nextElementSibling;
+                            if (!errorElement || !errorElement.classList.contains('form-error')) {
+                                errorElement = document.createElement('div');
+                                errorElement.className = 'form-error';
+                                errorElement.textContent = 'Passwords do not match';
+                                confirmPassword.parentNode.insertBefore(errorElement, confirmPassword.nextSibling);
+                            }
+                        }
+                    }
+
+                    if (!isValid) {
+                        return;
+                    }
+
+                    // Move to next page with animation
+                    currentPage.classList.remove('active');
+                    nextPage.classList.add('active');
+                    nextPage.classList.add('animate-fadeIn');
+
+                    // Update steps
+                    currentStep.classList.remove('active');
+                    currentStep.classList.add('completed');
+                    nextStep.classList.add('active');
+                });
+            });
+
+            // Previous button click handler
+            prevButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const currentPage = document.querySelector('.form-page.active');
+                    const currentStep = document.querySelector('.form-step.active');
+                    const prevPageNum = this.getAttribute('data-prev');
+                    const prevPage = document.querySelector(`.form-page[data-page="${prevPageNum}"]`);
+                    const prevStep = document.querySelector(`.form-step[data-step="${prevPageNum}"]`);
+
+                    // Move to previous page with animation
+                    currentPage.classList.remove('active');
+                    prevPage.classList.add('active');
+                    prevPage.classList.add('animate-fadeIn');
+
+                    // Update steps
+                    currentStep.classList.remove('active');
+                    prevStep.classList.remove('completed');
+                    prevStep.classList.add('active');
+                });
+            });
+
+            // Form submission handler
+            registerForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                // Validate final page
+                const currentPage = document.querySelector('.form-page.active');
+                const requiredFields = currentPage.querySelectorAll('[required]');
+                let isValid = true;
+
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        isValid = false;
+                        field.classList.add('error');
+                    } else {
+                        field.classList.remove('error');
+                    }
+                });
+
+                if (!isValid) {
+                    return;
+                }
+
+                // Get form data
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const name = document.getElementById('name').value;
+                const title = document.getElementById('title').value;
+                const bio = document.getElementById('bio').value;
+                const lookingFor = document.getElementById('looking-for').value;
+
+                // Get selected skills
+                const skillCheckboxes = document.querySelectorAll('input[name="skills"]:checked');
+                const skills = Array.from(skillCheckboxes).map(checkbox => checkbox.value);
+
+                // Create user object
+                const user = {
+                    id: Date.now(), // Generate a unique ID
+                    email: email,
+                    name: name,
+                    title: title || 'New User',
+                    bio: bio || 'No bio provided',
+                    skills: skills,
+                    lookingFor: lookingFor,
+                    avatar: name.charAt(0).toUpperCase(),
+                    connections: [],
+                    pendingConnections: [],
+                    messages: [],
+                    dateJoined: new Date().toISOString()
+                };
+
+                // Save user to localStorage
+                localStorage.setItem('currentUser', JSON.stringify(user));
+
+                // Add to users array
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                users.push(user);
+                localStorage.setItem('users', JSON.stringify(users));
+
+                // Show success message with animation
+                const submitButton = document.querySelector('button[type="submit"]');
+                submitButton.innerHTML = '<i class="fas fa-check"></i> Account Created!';
+                submitButton.classList.add('btn-success');
+
+                successMessage.style.display = 'flex';
+                successMessage.classList.add('animate-fadeIn');
+
+                // Redirect to profile page after delay
+                setTimeout(() => {
+                    window.location.href = 'profile.html';
+                }, 2000);
+            });
+
+            // Add animation to skill labels
+            const skillLabels = document.querySelectorAll('.skill-label');
+            skillLabels.forEach((label, index) => {
+                label.style.animationDelay = `${index * 0.05}s`;
+                label.classList.add('animate-fadeIn');
+            });
+        });
+    </script>
+</body>
+
+</html>

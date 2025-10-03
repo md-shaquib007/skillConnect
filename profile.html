@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Your profile on Skill Connect - Manage your skills and connections">
+    <title>Profile - Skill Connect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+        integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* Additional styles for profile page */
+        .profile-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: var(--spacing-xl) var(--spacing-md);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--spacing-xl);
+            gap: var(--spacing-lg);
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: var(--background-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: var(--font-size-xl);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .profile-title {
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: var(--spacing-lg);
+            margin-top: var(--spacing-md);
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-weight: var(--font-weight-bold);
+            font-size: var(--font-size-lg);
+        }
+
+        .stat-label {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+        }
+
+        .profile-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .profile-tab {
+            padding: var(--spacing-md) var(--spacing-lg);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .profile-tab.active {
+            border-bottom-color: var(--primary-color);
+            color: var(--primary-color);
+            font-weight: var(--font-weight-medium);
+        }
+
+        .profile-content {
+            display: none;
+        }
+
+        .profile-content.active {
+            display: block;
+        }
+
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+        }
+
+        .skill-tag {
+            background-color: var(--background-light);
+            padding: var(--spacing-xs) var(--spacing-md);
+            border-radius: var(--border-radius-full);
+            font-size: var(--font-size-sm);
+        }
+
+        .edit-profile-btn {
+            margin-left: auto;
+        }
+
+        .profile-form {
+            display: none;
+        }
+
+        .profile-form.active {
+            display: block;
+        }
+
+        .form-row {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .avatar-upload {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .avatar-upload label {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background-color: var(--primary-color);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .avatar-upload input {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>Skill<span>Connect</span></h1>
+            </div>
+            <nav class="main-nav">
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="skill-matching.html">Skill Matching</a></li>
+                    <li><a href="connections.html">Connections</a></li>
+                    <li><a href="messages.html">Messages</a></li>
+                </ul>
+                <div class="auth-buttons logged-in">
+                    <div class="user-menu">
+                        <div class="user-avatar">JS</div>
+                        <div class="user-dropdown">
+                            <a href="profile.html" class="dropdown-item active">Profile</a>
+                            <a href="#" class="dropdown-item" id="logout-btn">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="profile-container">
+            <!-- Profile View -->
+            <div id="profile-view">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="profile-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h2 class="profile-name" id="profile-name">MANAS SHAQUIB </h2>
+                        <p class="profile-title" id="profile-title">Software Developer</p>
+                        <div class="profile-stats">
+                            <div class="stat">
+                                <span class="stat-value" id="skills-count">12</span>
+                                <span class="stat-label">Skills</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value" id="connections-count">24</span>
+                                <span class="stat-label">Connections</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline edit-profile-btn" id="edit-profile-btn">
+                        <i class="fas fa-edit"></i> Edit Profile
+                    </button>
+                </div>
+
+                <div class="profile-tabs">
+                    <div class="profile-tab active" data-tab="about">About</div>
+                    <div class="profile-tab" data-tab="skills">Skills</div>
+                    <div class="profile-tab" data-tab="interests">Interests</div>
+                </div>
+
+                <div class="profile-content active" data-content="about">
+                    <h3>About</h3>
+                    <p id="profile-bio">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam auctor, nisl
+                        eget ultricies tincidunt, nisl nisl aliquam nisl, eget ultricies nisl nisl eget nisl. Nullam
+                        auctor, nisl eget ultricies tincidunt, nisl nisl aliquam nisl, eget ultricies nisl nisl eget
+                        nisl.</p>
+
+                    <h3>Contact Information</h3>
+                    <p><strong>Email:</strong> <span id="profile-email">john.smith@example.com</span></p>
+                </div>
+
+                <div class="profile-content" data-content="skills">
+                    <h3>Skills</h3>
+                    <div class="skills-container" id="skills-container">
+                        <span class="skill-tag">JavaScript</span>
+                        <span class="skill-tag">HTML</span>
+                        <span class="skill-tag">CSS</span>
+                        <span class="skill-tag">React</span>
+                        <span class="skill-tag">Node.js</span>
+                        <span class="skill-tag">Express</span>
+                        <span class="skill-tag">MongoDB</span>
+                        <span class="skill-tag">Git</span>
+                        <span class="skill-tag">UI/UX Design</span>
+                        <span class="skill-tag">Responsive Design</span>
+                        <span class="skill-tag">RESTful APIs</span>
+                        <span class="skill-tag">TypeScript</span>
+                    </div>
+
+                    <h3>Looking For</h3>
+                    <p id="looking-for">Collaboration, Mentorship</p>
+                </div>
+
+                <div class="profile-content" data-content="interests">
+                    <h3>Interests</h3>
+                    <div class="skills-container" id="interests-container">
+                        <span class="skill-tag">Web Development</span>
+                        <span class="skill-tag">Mobile Development</span>
+                        <span class="skill-tag">Machine Learning</span>
+                        <span class="skill-tag">Data Science</span>
+                        <span class="skill-tag">Open Source</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Edit Form -->
+            <div id="profile-edit" class="profile-form">
+                <h2 class="form-title">Edit Profile</h2>
+
+                <form id="edit-profile-form">
+                    <div class="avatar-upload">
+                        <div class="profile-avatar" id="edit-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <label for="avatar-input">
+                            <i class="fas fa-camera"></i>
+                        </label>
+                        <input type="file" id="avatar-input" accept="image/*">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-name" class="form-label">Full Name</label>
+                            <input type="text" id="edit-name" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-title" class="form-label">Professional Title</label>
+                            <input type="text" id="edit-title" class="form-input">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-bio" class="form-label">Bio</label>
+                        <textarea id="edit-bio" class="form-input" rows="4"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-email" class="form-label">Email</label>
+                        <input type="email" id="edit-email" class="form-input" required>
+                    </div>
+
+                    <h3>Skills</h3>
+                    <div class="skills-grid">
+                        <div>
+                            <input type="checkbox" id="edit-skill-html" name="skills" value="HTML"
+                                class="skill-checkbox">
+                            <label for="edit-skill-html" class="skill-label">HTML</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="edit-skill-css" name="skills" value="CSS" class="skill-checkbox">
+                            <label for="edit-skill-css" class="skill-label">CSS</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="edit-skill-javascript" name="skills" value="JavaScript"
+                                class="skill-checkbox">
+                            <label for="edit-skill-javascript" class="skill-label">JavaScript</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="edit-skill-react" name="skills" value="React"
+                                class="skill-checkbox">
+                            <label for="edit-skill-react" class="skill-label">React</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="edit-skill-node" name="skills" value="Node.js"
+                                class="skill-checkbox">
+                            <label for="edit-skill-node" class="skill-label">Node.js</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="edit-skill-express" name="skills" value="Express"
+                                class="skill-checkbox">
+                            <label for="edit-skill-express" class="skill-label">Express</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="edit-skill-mongodb" name="skills" value="MongoDB"
+                                class="skill-checkbox">
+                            <label for="edit-skill-mongodb" class="skill-label">MongoDB</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="edit-skill-git" name="skills" value="Git" class="skill-checkbox">
+                            <label for="edit-skill-git" class="skill-label">Git</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="edit-skill-design" name="skills" value="UI/UX Design"
+                                class="skill-checkbox">
+                            <label for="edit-skill-design" class="skill-label">UI/UX Design</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="edit-skill-responsive" name="skills" value="Responsive Design"
+                                class="skill-checkbox">
+                            <label for="edit-skill-responsive" class="skill-label">Responsive Design</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="edit-skill-rest" name="skills" value="RESTful APIs"
+                                class="skill-checkbox">
+                            <label for="edit-skill-rest" class="skill-label">RESTful APIs</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="edit-skill-typescript" name="skills" value="TypeScript"
+                                class="skill-checkbox">
+                            <label for="edit-skill-typescript" class="skill-label">TypeScript</label>
+                        </div>
+                    </div>
+
+                    <h3>Interests</h3>
+                    <div class="skills-grid">
+                        <div>
+                            <input type="checkbox" id="edit-interest-web" name="interests" value="Web Development"
+                                class="skill-checkbox">
+                            <label for="edit-interest-web" class="skill-label">Web Development</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="edit-interest-mobile" name="interests" value="Mobile Development"
+                                class="skill-checkbox">
+                            <label for="edit-interest-mobile" class="skill-label">Mobile Development</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="edit-interest-ml" name="interests" value="Machine Learning"
+                                class="skill-checkbox">
+                            <label for="edit-interest-ml" class="skill-label">Machine Learning</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="edit-interest-data" name="interests" value="Data Science"
+                                class="skill-checkbox">
+                            <label for="edit-interest-data" class="skill-label">Data Science</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="edit-interest-opensource" name="interests" value="Open Source"
+                                class="skill-checkbox">
+                            <label for="edit-interest-opensource" class="skill-label">Open Source</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-looking-for" class="form-label">What are you looking for?</label>
+                        <select id="edit-looking-for" class="form-input" multiple>
+                            <option value="Collaboration">Collaboration</option>
+                            <option value="Mentorship">Mentorship</option>
+                            <option value="Networking">Networking</option>
+                            <option value="Job Opportunities">Job Opportunities</option>
+                        </select>
+                        <div class="form-hint">Hold Ctrl (or Cmd) to select multiple options</div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" id="cancel-edit-btn">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Skill Connect</h3>
+                    <p>Connecting professionals through skills</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Features</h3>
+                    <ul>
+                        <li><a href="skill-matching.html">Skill Matching</a></li>
+                        <li><a href="connections.html">Connections</a></li>
+                        <li><a href="messages.html">Messaging</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Legal</h3>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li><a href="mailto:info@skillconnect.com">info@skillconnect.com</a></li>
+                        <li><a href="tel:+1234567890">+1 (234) 567-890</a></li>
+                    </ul>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 Skill Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Check if user is logged in
+            if (!checkAuth()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Get user data
+            const userData = JSON.parse(localStorage.getItem('userData'));
+
+            // Populate profile view
+            document.getElementById('profile-name').textContent = userData.name || 'User';
+            document.getElementById('profile-title').textContent = userData.title || 'No title set';
+            document.getElementById('profile-bio').textContent = userData.bio || 'No bio available';
+            document.getElementById('profile-email').textContent = userData.email || '';
+            document.getElementById('looking-for').textContent = userData.lookingFor || 'Not specified';
+
+            // Set avatar initials
+            const avatarElement = document.getElementById('profile-avatar');
+            if (userData.name) {
+                const nameParts = userData.name.split(' ');
+                const initials = nameParts.length > 1
+                    ? `${nameParts[0][0]}${nameParts[1][0]}`
+                    : nameParts[0][0];
+                avatarElement.innerHTML = initials;
+            }
+
+            // Populate skills
+            const skillsContainer = document.getElementById('skills-container');
+            skillsContainer.innerHTML = '';
+
+            if (userData.skills && userData.skills.length > 0) {
+                userData.skills.forEach(skill => {
+                    const skillTag = document.createElement('span');
+                    skillTag.className = 'skill-tag';
+                    skillTag.textContent = skill;
+                    skillsContainer.appendChild(skillTag);
+                });
+                document.getElementById('skills-count').textContent = userData.skills.length;
+            } else {
+                skillsContainer.innerHTML = '<p>No skills added yet</p>';
+                document.getElementById('skills-count').textContent = '0';
+            }
+
+            // Populate interests
+            const interestsContainer = document.getElementById('interests-container');
+            interestsContainer.innerHTML = '';
+
+            if (userData.interests && userData.interests.length > 0) {
+                userData.interests.forEach(interest => {
+                    const interestTag = document.createElement('span');
+                    interestTag.className = 'skill-tag';
+                    interestTag.textContent = interest;
+                    interestsContainer.appendChild(interestTag);
+                });
+            } else {
+                interestsContainer.innerHTML = '<p>No interests added yet</p>';
+            }
+
+            // Set connections count
+            document.getElementById('connections-count').textContent = userData.connections?.length || '0';
+
+            // Tab navigation
+            const tabs = document.querySelectorAll('.profile-tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function () {
+                    // Remove active class from all tabs
+                    tabs.forEach(t => t.classList.remove('active'));
+
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+
+                    // Show corresponding content
+                    const tabName = this.getAttribute('data-tab');
+                    const contents = document.querySelectorAll('.profile-content');
+
+                    contents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.getAttribute('data-content') === tabName) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+            // Edit profile button
+            document.getElementById('edit-profile-btn').addEventListener('click', function () {
+                document.getElementById('profile-view').style.display = 'none';
+                document.getElementById('profile-edit').classList.add('active');
+
+                // Populate form with user data
+                document.getElementById('edit-name').value = userData.name || '';
+                document.getElementById('edit-title').value = userData.title || '';
+                document.getElementById('edit-bio').value = userData.bio || '';
+                document.getElementById('edit-email').value = userData.email || '';
+
+                // Set avatar initials in edit form
+                const editAvatarElement = document.getElementById('edit-avatar');
+                if (userData.name) {
+                    const nameParts = userData.name.split(' ');
+                    const initials = nameParts.length > 1
+                        ? `${nameParts[0][0]}${nameParts[1][0]}`
+                        : nameParts[0][0];
+                    editAvatarElement.innerHTML = initials;
+                }
+
+                // Check skills checkboxes
+                if (userData.skills && userData.skills.length > 0) {
+                    userData.skills.forEach(skill => {
+                        const checkbox = document.querySelector(`input[name="skills"][value="${skill}"]`);
+                        if (checkbox) {
+                            checkbox.checked = true;
+                        }
+                    });
+                }
+
+                // Check interests checkboxes
+                if (userData.interests && userData.interests.length > 0) {
+                    userData.interests.forEach(interest => {
+                        const checkbox = document.querySelector(`input[name="interests"][value="${interest}"]`);
+                        if (checkbox) {
+                            checkbox.checked = true;
+                        }
+                    });
+                }
+
+                // Set looking for options
+                if (userData.lookingFor) {
+                    const lookingForOptions = userData.lookingFor.split(', ');
+                    const selectElement = document.getElementById('edit-looking-for');
+
+                    for (let i = 0; i < selectElement.options.length; i++) {
+                        if (lookingForOptions.includes(selectElement.options[i].value)) {
+                            selectElement.options[i].selected = true;
+                        }
+                    }
+                }
+            });
+
+            // Cancel edit button
+            document.getElementById('cancel-edit-btn').addEventListener('click', function () {
+                document.getElementById('profile-view').style.display = 'block';
+                document.getElementById('profile-edit').classList.remove('active');
+            });
+
+            // Edit profile form submission
+            document.getElementById('edit-profile-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                // Get form values
+                const name = document.getElementById('edit-name').value;
+                const title = document.getElementById('edit-title').value;
+                const bio = document.getElementById('edit-bio').value;
+                const email = document.getElementById('edit-email').value;
+
+                // Get selected skills
+                const skillCheckboxes = document.querySelectorAll('input[name="skills"]:checked');
+                const skills = Array.from(skillCheckboxes).map(checkbox => checkbox.value);
+
+                // Get selected interests
+                const interestCheckboxes = document.querySelectorAll('input[name="interests"]:checked');
+                const interests = Array.from(interestCheckboxes).map(checkbox => checkbox.value);
+
+                // Get looking for values
+                const lookingForSelect = document.getElementById('edit-looking-for');
+                const lookingForOptions = Array.from(lookingForSelect.selectedOptions).map(option => option.value);
+                const lookingFor = lookingForOptions.join(', ');
+
+                // Update user data
+                const updatedUserData = {
+                    ...userData,
+                    name,
+                    title,
+                    bio,
+                    email,
+                    skills,
+                    interests,
+                    lookingFor
+                };
+
+                // Save updated user data
+                localStorage.setItem('userData', JSON.stringify(updatedUserData));
+
+                // Show success message
+                alert('Profile updated successfully!');
+
+                // Refresh page to show updated profile
+                window.location.reload();
+            });
+        });
+    </script>
+</body>
+
+</html>

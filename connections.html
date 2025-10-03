@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage your connections on Skill Connect - View and interact with your professional network">
+    <title>Connections - Skill Connect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* Additional styles for connections page */
+        .connections-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: var(--spacing-xl) var(--spacing-md);
+        }
+        
+        .connections-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .connections-title {
+            font-size: var(--font-size-xl);
+            margin-bottom: 0;
+        }
+        
+        .connections-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .connections-tab {
+            padding: var(--spacing-md) var(--spacing-lg);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: var(--transition);
+        }
+        
+        .connections-tab.active {
+            border-bottom-color: var(--primary-color);
+            color: var(--primary-color);
+            font-weight: var(--font-weight-medium);
+        }
+        
+        .connections-content {
+            display: none;
+        }
+        
+        .connections-content.active {
+            display: block;
+        }
+        
+        .connection-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+        }
+        
+        .connection-card {
+            background-color: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        
+        .connection-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .connection-header {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+            gap: var(--spacing-md);
+        }
+        
+        .connection-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--background-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+        
+        .connection-info {
+            flex: 1;
+        }
+        
+        .connection-name {
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .connection-title {
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
+        }
+        
+        .connection-content {
+            padding: var(--spacing-lg);
+        }
+        
+        .connection-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-xs);
+            margin-top: var(--spacing-sm);
+        }
+        
+        .connection-skill {
+            background-color: var(--background-light);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-full);
+            font-size: var(--font-size-xs);
+        }
+        
+        .connection-footer {
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .connection-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        .request-card {
+            background-color: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: var(--spacing-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .request-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-left: auto;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xl);
+            background-color: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .empty-icon {
+            font-size: 3rem;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-md);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>Skill<span>Connect</span></h1>
+            </div>
+            <nav class="main-nav">
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="skill-matching.html">Skill Matching</a></li>
+                    <li><a href="connections.html" class="active">Connections</a></li>
+                    <li><a href="messages.html">Messages</a></li>
+                </ul>
+                <div class="auth-buttons logged-in">
+                    <div class="user-menu">
+                        <div class="user-avatar">JS</div>
+                        <div class="user-dropdown">
+                            <a href="profile.html" class="dropdown-item">Profile</a>
+                            <a href="#" class="dropdown-item" id="logout-btn">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="connections-container">
+            <div class="connections-header">
+                <h2 class="connections-title">Your Connections</h2>
+                <a href="skill-matching.html" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Find Connections
+                </a>
+            </div>
+            
+            <div class="connections-tabs">
+                <div class="connections-tab active" data-tab="network">My Network</div>
+                <div class="connections-tab" data-tab="requests">Requests <span id="request-count" class="badge">3</span></div>
+            </div>
+            
+            <!-- Network Tab Content -->
+            <div class="connections-content active" data-content="network">
+                <div id="network-container">
+                    <!-- Empty state for no connections -->
+                    <div id="empty-network" class="empty-state" style="display: none;">
+                        <div class="empty-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3>No Connections Yet</h3>
+                        <p>Start building your professional network by connecting with others.</p>
+                        <a href="skill-matching.html" class="btn btn-primary">Find Connections</a>
+                    </div>
+                    
+                    <!-- Connection list -->
+                    <div id="connection-list" class="connection-list">
+                        <!-- Connection cards will be dynamically inserted here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Requests Tab Content -->
+            <div class="connections-content" data-content="requests">
+                <div id="requests-container">
+                    <!-- Empty state for no requests -->
+                    <div id="empty-requests" class="empty-state" style="display: none;">
+                        <div class="empty-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <h3>No Pending Requests</h3>
+                        <p>You don't have any connection requests at the moment.</p>
+                    </div>
+                    
+                    <!-- Request list -->
+                    <div id="request-list">
+                        <!-- Request cards will be dynamically inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Skill Connect</h3>
+                    <p>Connecting professionals through skills</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Features</h3>
+                    <ul>
+                        <li><a href="skill-matching.html">Skill Matching</a></li>
+                        <li><a href="connections.html">Connections</a></li>
+                        <li><a href="messages.html">Messaging</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Legal</h3>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li><a href="mailto:info@skillconnect.com">info@skillconnect.com</a></li>
+                        <li><a href="tel:+1234567890">+1 (234) 567-890</a></li>
+                    </ul>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 Skill Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            if (!checkAuth()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Get current user data
+            const currentUser = JSON.parse(localStorage.getItem('userData'));
+            
+            // Set user avatar initials
+            const userAvatarElement = document.querySelector('.user-avatar');
+            if (currentUser.name) {
+                const nameParts = currentUser.name.split(' ');
+                const initials = nameParts.length > 1 
+                    ? `${nameParts[0][0]}${nameParts[1][0]}` 
+                    : nameParts[0][0];
+                userAvatarElement.textContent = initials;
+            }
+            
+            // Sample connection data for demonstration
+            const sampleConnections = [
+                {
+                    id: 1,
+                    name: 'Sarah Johnson',
+                    title: 'UX/UI Designer',
+                    skills: ['UI/UX Design', 'Figma', 'User Research'],
+                    connected: true
+                },
+                {
+                    id: 2,
+                    name: 'Michael Chen',
+                    title: 'Full Stack Developer',
+                    skills: ['JavaScript', 'React', 'Node.js'],
+                    connected: true
+                },
+                {
+                    id: 3,
+                    name: 'Emily Rodriguez',
+                    title: 'Product Manager',
+                    skills: ['Product Management', 'Agile', 'User Stories'],
+                    connected: false,
+                    pending: true
+                },
+                {
+                    id: 4,
+                    name: 'David Kim',
+                    title: 'Data Scientist',
+                    skills: ['Python', 'Machine Learning', 'Data Analysis'],
+                    connected: false,
+                    pending: false,
+                    requested: true
+                },
+                {
+                    id: 5,
+                    name: 'Olivia Martinez',
+                    title: 'Digital Marketing Specialist',
+                    skills: ['Digital Marketing', 'SEO', 'Content Strategy'],
+                    connected: false,
+                    pending: false,
+                    requested: true
+                },
+                {
+                    id: 6,
+                    name: 'James Wilson',
+                    title: 'Frontend Developer',
+                    skills: ['HTML', 'CSS', 'JavaScript'],
+                    connected: false,
+                    pending: false,
+                    requested: true
+                }
+            ];
+            
+            // Tab navigation
+            const tabs = document.querySelectorAll('.connections-tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remove active class from all tabs
+                    tabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    
+                    // Show corresponding content
+                    const tabName = this.getAttribute('data-tab');
+                    const contents = document.querySelectorAll('.connections-content');
+                    
+                    contents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.getAttribute('data-content') === tabName) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // Display connections
+            displayConnections();
+            displayRequests();
+            
+            function displayConnections() {
+                const connectionList = document.getElementById('connection-list');
+                const emptyNetwork = document.getElementById('empty-network');
+                
+                // Filter for established connections
+                const connections = sampleConnections.filter(conn => conn.connected);
+                
+                if (connections.length === 0) {
+                    // Show empty state
+                    emptyNetwork.style.display = 'block';
+                    connectionList.style.display = 'none';
+                } else {
+                    // Hide empty state
+                    emptyNetwork.style.display = 'none';
+                    connectionList.style.display = 'grid';
+                    connectionList.innerHTML = '';
+                    
+                    // Create connection cards
+                    connections.forEach(connection => {
+                        const card = createConnectionCard(connection);
+                        connectionList.appendChild(card);
+                    });
+                }
+            }
+            
+            function displayRequests() {
+                const requestList = document.getElementById('request-list');
+                const emptyRequests = document.getElementById('empty-requests');
+                
+                // Filter for pending requests (received)
+                const requests = sampleConnections.filter(conn => conn.requested);
+                
+                // Update request count badge
+                document.getElementById('request-count').textContent = requests.length;
+                
+                if (requests.length === 0) {
+                    // Show empty state
+                    emptyRequests.style.display = 'block';
+                    requestList.style.display = 'none';
+                } else {
+                    // Hide empty state
+                    emptyRequests.style.display = 'none';
+                    requestList.style.display = 'block';
+                    requestList.innerHTML = '';
+                    
+                    // Create request cards
+                    requests.forEach(request => {
+                        const card = createRequestCard(request);
+                        requestList.appendChild(card);
+                    });
+                }
+            }
+            
+            function createConnectionCard(connection) {
+                const card = document.createElement('div');
+                card.className = 'connection-card';
+                
+                // Create initials for avatar
+                const nameParts = connection.name.split(' ');
+                const initials = nameParts.length > 1 
+                    ? `${nameParts[0][0]}${nameParts[1][0]}` 
+                    : nameParts[0][0];
+                
+                // Create skills HTML
+                const skillsHTML = connection.skills.map(skill => {
+                    return `<span class="connection-skill">${skill}</span>`;
+                }).join('');
+                
+                card.innerHTML = `
+                    <div class="connection-header">
+                        <div class="connection-avatar">${initials}</div>
+                        <div class="connection-info">
+                            <h3 class="connection-name">${connection.name}</h3>
+                            <p class="connection-title">${connection.title}</p>
+                        </div>
+                    </div>
+                    <div class="connection-content">
+                        <h4>Skills</h4>
+                        <div class="connection-skills">
+                            ${skillsHTML}
+                        </div>
+                    </div>
+                    <div class="connection-footer">
+                        <div class="connection-actions">
+                            <a href="messages.html?user=${connection.id}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-comment"></i> Message
+                            </a>
+                            <button class="btn btn-outline btn-sm remove-btn" data-user-id="${connection.id}">
+                                <i class="fas fa-user-minus"></i> Remove
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                // Add remove button event listener
+                const removeBtn = card.querySelector('.remove-btn');
+                removeBtn.addEventListener('click', function() {
+                    const userId = this.getAttribute('data-user-id');
+                    removeConnection(userId);
+                });
+                
+                return card;
+            }
+            
+            function createRequestCard(request) {
+                const card = document.createElement('div');
+                card.className = 'request-card';
+                
+                // Create initials for avatar
+                const nameParts = request.name.split(' ');
+                const initials = nameParts.length > 1 
+                    ? `${nameParts[0][0]}${nameParts[1][0]}` 
+                    : nameParts[0][0];
+                
+                card.innerHTML = `
+                    <div class="connection-avatar">${initials}</div>
+                    <div class="connection-info">
+                        <h3 class="connection-name">${request.name}</h3>
+                        <p class="connection-title">${request.title}</p>
+                    </div>
+                    <div class="request-actions">
+                        <button class="btn btn-primary btn-sm accept-btn" data-user-id="${request.id}">
+                            Accept
+                        </button>
+                        <button class="btn btn-outline btn-sm decline-btn" data-user-id="${request.id}">
+                            Decline
+                        </button>
+                    </div>
+                `;
+                
+                // Add accept button event listener
+                const acceptBtn = card.querySelector('.accept-btn');
+                acceptBtn.addEventListener('click', function() {
+                    const userId = this.getAttribute('data-user-id');
+                    acceptRequest(userId);
+                });
+                
+                // Add decline button event listener
+                const declineBtn = card.querySelector('.decline-btn');
+                declineBtn.addEventListener('click', function() {
+                    const userId = this.getAttribute('data-user-id');
+                    declineRequest(userId);
+                });
+                
+                return card;
+            }
+            
+            function removeConnection(userId) {
+                // Find the connection in the sample data
+                const connectionIndex = sampleConnections.findIndex(conn => conn.id === parseInt(userId));
+                
+                if (connectionIndex !== -1) {
+                    // Update connection status
+                    sampleConnections[connectionIndex].connected = false;
+                    
+                    // Show confirmation message
+                    alert(`Connection with ${sampleConnections[connectionIndex].name} removed.`);
+                    
+                    // Refresh connections display
+                    displayConnections();
+                }
+            }
+            
+            function acceptRequest(userId) {
+                // Find the request in the sample data
+                const requestIndex = sampleConnections.findIndex(conn => conn.id === parseInt(userId));
+                
+                if (requestIndex !== -1) {
+                    // Update connection status
+                    sampleConnections[requestIndex].connected = true;
+                    sampleConnections[requestIndex].requested = false;
+                    
+                    // Show confirmation message
+                    alert(`Connection with ${sampleConnections[requestIndex].name} accepted.`);
+                    
+                    // Refresh displays
+                    displayConnections();
+                    displayRequests();
+                }
+            }
+            
+            function declineRequest(userId) {
+                // Find the request in the sample data
+                const requestIndex = sampleConnections.findIndex(conn => conn.id === parseInt(userId));
+                
+                if (requestIndex !== -1) {
+                    // Update connection status
+                    sampleConnections[requestIndex].requested = false;
+                    
+                    // Show confirmation message
+                    alert(`Request from ${sampleConnections[requestIndex].name} declined.`);
+                    
+                    // Refresh requests display
+                    displayRequests();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

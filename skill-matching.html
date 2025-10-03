@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Find skill matches on Skill Connect - Connect with others based on complementary skills">
+    <title>Skill Matching - Skill Connect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+        integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* Additional styles for skill matching page */
+        .matching-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-xl) var(--spacing-md);
+        }
+
+        .matching-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .matching-title {
+            font-size: var(--font-size-xxl);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .matching-description {
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .matching-filters {
+            background-color: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+            transition: all 0.3s ease;
+        }
+
+        .matching-filters:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .filter-row {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .filter-row .form-group {
+            flex: 1;
+            transition: transform 0.2s ease;
+        }
+
+        .filter-row .form-group:hover {
+            transform: translateY(-2px);
+        }
+
+        .filter-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--spacing-md);
+        }
+
+        .filter-actions button {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .filter-actions button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .filter-actions button:active {
+            transform: translateY(0);
+        }
+
+        .matches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .match-card {
+            background-color: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .match-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .match-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+            opacity: 0.7;
+            transition: height 0.3s ease;
+        }
+
+        .match-card:hover::before {
+            height: 6px;
+        }
+
+        /* Animations */
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Match Score Styling */
+        .text-success {
+            color: #28a745;
+        }
+
+        .text-primary {
+            color: #007bff;
+        }
+
+        .text-warning {
+            color: #ffc107;
+        }
+
+        .text-muted {
+            color: #6c757d;
+        }
+
+        /* User Profile Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        /* Modal Tabs */
+        .modal-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .modal-tab {
+            padding: var(--spacing-sm) var(--spacing-lg);
+            background: none;
+            border: none;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .modal-tab.active {
+            color: var(--primary-color);
+        }
+
+        .modal-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--primary-color);
+        }
+
+        /* Chat Interface */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 400px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-md);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+            background-color: #f9f9f9;
+            border-radius: var(--border-radius-md);
+        }
+
+        .chat-message {
+            max-width: 80%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--border-radius-md);
+            margin-bottom: var(--spacing-sm);
+            word-break: break-word;
+        }
+
+        .chat-message-sent {
+            align-self: flex-end;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+        }
+
+        .chat-message-received {
+            align-self: flex-start;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 18px 18px 18px 4px;
+        }
+
+        .chat-message-info {
+            text-align: center;
+            color: var(--text-secondary);
+            font-style: italic;
+            margin: var(--spacing-md) 0;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) 0;
+            margin-top: var(--spacing-md);
+        }
+
+        .chat-input {
+            flex: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: var(--spacing-sm) var(--spacing-md);
+            resize: none;
+            height: 40px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .chat-send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .chat-send-btn:hover {
+            background-color: #4a00e0;
+            transform: scale(1.05);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background-color: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: var(--spacing-lg);
+            right: var(--spacing-lg);
+            font-size: var(--font-size-lg);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--error-color);
+        }
+
+        .modal-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: var(--background-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--text-secondary);
+            margin-right: var(--spacing-lg);
+        }
+
+        .modal-user-info h2 {
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .modal-user-info p {
+            color: var(--text-secondary);
+            margin-bottom: 0;
+        }
+
+        .modal-content {
+            padding: var(--spacing-lg);
+        }
+
+        .modal-section {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .modal-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-section h3 {
+            margin-bottom: var(--spacing-md);
+            color: var(--text-primary);
+            font-size: var(--font-size-lg);
+        }
+
+        .modal-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .modal-skill {
+            background-color: var(--background-light);
+            padding: var(--spacing-xs) var(--spacing-md);
+            border-radius: var(--border-radius-full);
+            font-size: var(--font-size-sm);
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .modal-skill:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-skill.highlight {
+            background-color: rgba(66, 133, 244, 0.1);
+            color: var(--primary-color);
+            box-shadow: 0 2px 8px rgba(74, 0, 224, 0.3);
+        }
+
+        .modal-skill.match {
+            background-color: #28a745;
+            color: white;
+            box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+        }
+
+        /* Modal Animation */
+        .modal-content {
+            transition: all 0.3s ease;
+        }
+
+        .modal-content.animate-fadeIn {
+            animation: modalFadeIn 0.5s ease forwards;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-footer {
+            padding: var(--spacing-lg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--spacing-md);
+        }
+
+        .match-header {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+            gap: var(--spacing-md);
+        }
+
+        .match-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--background-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .match-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .message-btn {
+            background-color: #10b981;
+            color: white;
+            border: none;
+            transition: background-color 0.3s ease;
+        }
+
+        .message-btn:hover {
+            background-color: #059669;
+        }
+
+        .match-info {
+            flex: 1;
+        }
+
+        .match-name {
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .match-title {
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
+        }
+
+        .match-content {
+            padding: var(--spacing-lg);
+        }
+
+        .match-section {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .match-section-title {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .match-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-xs);
+        }
+
+        .match-skill {
+            background-color: var(--background-light);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-full);
+            font-size: var(--font-size-xs);
+        }
+
+        .match-skill.highlight {
+            background-color: var(--primary-color-light);
+            color: var(--primary-color);
+        }
+
+        .match-footer {
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .match-score {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .match-percentage {
+            font-weight: var(--font-weight-bold);
+            color: var(--primary-color);
+        }
+
+        .match-label {
+            font-size: var(--font-size-xs);
+            color: var(--text-secondary);
+        }
+
+        .no-matches {
+            text-align: center;
+            padding: var(--spacing-xl);
+            background-color: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .no-matches-icon {
+            font-size: 3rem;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .loading {
+            text-align: center;
+            padding: var(--spacing-xl);
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto var(--spacing-md);
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>Skill<span>Connect</span></h1>
+            </div>
+            <nav class="main-nav">
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="skill-matching.html" class="active">Skill Matching</a></li>
+                    <li><a href="connections.html">Connections</a></li>
+                    <li><a href="messages.html">Messages</a></li>
+                </ul>
+                <div class="auth-buttons logged-in">
+                    <div class="user-menu">
+                        <div class="user-avatar">JS</div>
+                        <div class="user-dropdown">
+                            <a href="profile.html" class="dropdown-item">Profile</a>
+                            <a href="#" class="dropdown-item" id="logout-btn">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- User Profile Modal -->
+        <div class="modal-overlay" id="userProfileModal">
+            <div class="modal">
+                <div class="modal-header">
+                    <div class="modal-avatar" id="modalAvatar"></div>
+                    <div class="modal-user-info">
+                        <h2 id="modalUserName">User Name</h2>
+                        <p id="modalUserTitle">User Title</p>
+                    </div>
+                    <div class="modal-close" id="modalClose">
+                        <i class="fas fa-times"></i>
+                    </div>
+                </div>
+                <div class="modal-content">
+                    <div class="modal-tabs">
+                        <button class="modal-tab active" id="profileTabBtn">Profile</button>
+                        <button class="modal-tab" id="chatTabBtn">Chat</button>
+                    </div>
+
+                    <div class="modal-tab-content" id="profileTabContent">
+                        <div class="modal-section">
+                            <h3>About</h3>
+                            <p id="modalUserBio">User bio will appear here...</p>
+                        </div>
+                        <div class="modal-section">
+                            <h3>Skills</h3>
+                            <div class="modal-skills" id="modalUserSkills">
+                                <!-- Skills will be dynamically added here -->
+                            </div>
+                        </div>
+                        <div class="modal-section">
+                            <h3>Looking For</h3>
+                            <p id="modalUserLookingFor">What the user is looking for will appear here...</p>
+                        </div>
+                    </div>
+
+                    <div class="modal-tab-content" id="chatTabContent" style="display: none;">
+                        <div class="chat-container">
+                            <div class="chat-messages" id="chatMessages">
+                                <div class="chat-message-info">Start a conversation with this user</div>
+                            </div>
+                            <div class="chat-input-container">
+                                <textarea class="chat-input" id="chatInput"
+                                    placeholder="Type your message..."></textarea>
+                                <button class="chat-send-btn" id="chatSendBtn">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" id="modalConnectBtn">Connect</button>
+                    <button class="btn btn-primary" id="modalMessageBtn">Message</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="matching-container">
+            <div class="matching-header">
+                <h2 class="matching-title">Find Your Perfect Skill Match</h2>
+                <p class="matching-description">Discover professionals with complementary skills to collaborate with,
+                    learn from, or mentor.</p>
+            </div>
+
+            <div class="matching-filters">
+                <h3>Filter Matches</h3>
+                <form id="filter-form">
+                    <div class="filter-row">
+                        <div class="form-group">
+                            <label for="filter-skills" class="form-label">Skills Looking For</label>
+                            <select id="filter-skills" class="form-input" multiple>
+                                <optgroup label="Frontend">
+                                    <option value="HTML">HTML</option>
+                                    <option value="CSS">CSS</option>
+                                    <option value="JavaScript">JavaScript</option>
+                                    <option value="React">React</option>
+                                    <option value="TypeScript">TypeScript</option>
+                                    <option value="Responsive Design">Responsive Design</option>
+                                    <option value="Tailwind CSS">Tailwind CSS</option>
+                                </optgroup>
+                                <optgroup label="Backend">
+                                    <option value="Node.js">Node.js</option>
+                                    <option value="Python">Python</option>
+                                    <option value="Java">Java</option>
+                                    <option value="MongoDB">MongoDB</option>
+                                    <option value="SQL">SQL</option>
+                                    <option value="Express">Express</option>
+                                    <option value="GraphQL">GraphQL</option>
+                                </optgroup>
+                                <optgroup label="Design">
+                                    <option value="UI/UX Design">UI/UX Design</option>
+                                    <option value="Figma">Figma</option>
+                                    <option value="Wireframing">Wireframing</option>
+                                    <option value="Prototyping">Prototyping</option>
+                                    <option value="Design Systems">Design Systems</option>
+                                </optgroup>
+                                <optgroup label="Business">
+                                    <option value="Product Management">Product Management</option>
+                                    <option value="Digital Marketing">Digital Marketing</option>
+                                    <option value="Market Research">Market Research</option>
+                                    <option value="Agile">Agile</option>
+                                </optgroup>
+                                <optgroup label="Data & AI">
+                                    <option value="Data Science">Data Science</option>
+                                    <option value="AI/ML">AI/ML</option>
+                                    <option value="Data Analysis">Data Analysis</option>
+                                    <option value="TensorFlow">TensorFlow</option>
+                                    <option value="Data Visualization">Data Visualization</option>
+                                </optgroup>
+                                <optgroup label="DevOps & Cloud">
+                                    <option value="Docker">Docker</option>
+                                    <option value="Kubernetes">Kubernetes</option>
+                                    <option value="AWS">AWS</option>
+                                    <option value="CI/CD">CI/CD</option>
+                                    <option value="Security">Security</option>
+                                </optgroup>
+                                <optgroup label="Mobile">
+                                    <option value="React Native">React Native</option>
+                                    <option value="Swift">Swift</option>
+                                    <option value="Kotlin">Kotlin</option>
+                                    <option value="Mobile UI">Mobile UI</option>
+                                </optgroup>
+                            </select>
+                            <div class="form-hint">Hold Ctrl (or Cmd) to select multiple options</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="filter-looking-for" class="form-label">Looking For</label>
+                            <select id="filter-looking-for" class="form-input">
+                                <option value="">Any</option>
+                                <option value="Collaboration">Collaboration</option>
+                                <option value="Mentorship">Mentorship</option>
+                                <option value="Networking">Networking</option>
+                                <option value="Job Opportunities">Job Opportunities</option>
+                                <option value="Frontend Development">Frontend Development</option>
+                                <option value="Backend Development">Backend Development</option>
+                                <option value="UI/UX Design">UI/UX Design</option>
+                                <option value="Mobile Development">Mobile Development</option>
+                                <option value="DevOps">DevOps</option>
+                                <option value="Cloud Architecture">Cloud Architecture</option>
+                                <option value="Data Analysis">Data Analysis</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <button type="reset" class="btn btn-outline">Reset</button>
+                        <button type="submit" class="btn btn-primary">Apply Filters</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="matches-container">
+                <!-- Loading state -->
+                <div id="loading" class="loading">
+                    <div class="spinner"></div>
+                    <p>Finding your matches...</p>
+                </div>
+
+                <!-- No matches state -->
+                <div id="no-matches" class="no-matches" style="display: none;">
+                    <div class="no-matches-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3>No Matches Found</h3>
+                    <p>Try adjusting your filters or update your skills in your profile to find more matches.</p>
+                    <a href="profile.html" class="btn btn-primary">Update Profile</a>
+                </div>
+
+                <!-- Matches grid -->
+                <div id="matches-grid" class="matches-grid" style="display: none;">
+                    <!-- Match cards will be dynamically inserted here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Skill Connect</h3>
+                    <p>Connecting professionals through skills</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Features</h3>
+                    <ul>
+                        <li><a href="skill-matching.html">Skill Matching</a></li>
+                        <li><a href="connections.html">Connections</a></li>
+                        <li><a href="messages.html">Messaging</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Legal</h3>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li><a href="mailto:info@skillconnect.com">info@skillconnect.com</a></li>
+                        <li><a href="tel:+1234567890">+1 (234) 567-890</a></li>
+                    </ul>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 Skill Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize DOM elements
+            modalUserName = document.getElementById('modalUserName');
+            modalUserTitle = document.getElementById('modalUserTitle');
+            modalAvatar = document.getElementById('modalAvatar');
+            modalUserBio = document.getElementById('modalUserBio');
+            modalUserLookingFor = document.getElementById('modalUserLookingFor');
+            modalUserSkills = document.getElementById('modalUserSkills');
+            modalConnectBtn = document.getElementById('modalConnectBtn');
+            modalMessageBtn = document.getElementById('modalMessageBtn');
+            userProfileModal = document.getElementById('userProfileModal');
+            modalClose = document.getElementById('modalClose');
+            // Check if user is logged in
+            if (!checkAuth()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Get current user data
+            const currentUser = JSON.parse(localStorage.getItem('userData')) || {};
+
+            // Set user avatar initials
+            const userAvatarElement = document.querySelector('.user-avatar');
+            if (currentUser && currentUser.name) {
+                const nameParts = currentUser.name.split(' ');
+                const initials = nameParts.length > 1
+                    ? `${nameParts[0][0]}${nameParts[1][0]}`
+                    : nameParts[0][0];
+                userAvatarElement.textContent = initials;
+            }
+
+            // Sample user data for demonstration
+            const sampleUsers = [
+                {
+                    id: 1,
+                    name: 'Sarah Johnson',
+                    title: 'UX/UI Designer & Guitar Player',
+                    skills: ['UI/UX Design', 'Figma', 'User Research', 'Wireframing', 'Prototyping', 'Design Systems', 'Accessibility', 'Guitar', 'Music Composition'],
+                    lookingFor: 'Collaboration, Networking, Frontend Development, Music Collaboration',
+                    bio: 'Passionate UX/UI designer with 5 years of experience creating user-centered digital experiences. Looking to collaborate with developers who can bring my designs to life. Also an avid guitar player looking to connect with other musicians.',
+                    matchScore: 85,
+                    profileImage: 'https://randomuser.me/api/portraits/women/44.jpg'
+                },
+                {
+                    id: 2,
+                    name: 'Michael Chen',
+                    title: 'Full Stack Developer & Racing Enthusiast',
+                    skills: ['JavaScript', 'React', 'Node.js', 'MongoDB', 'Express', 'TypeScript', 'GraphQL', 'Racing', 'Driving', 'Car Mechanics'],
+                    lookingFor: 'Mentorship, Job Opportunities, UI/UX Design, Racing Events',
+                    bio: 'Full stack developer specializing in MERN stack applications with a focus on scalable architecture. Open to mentoring junior developers and collaborating on innovative projects. On weekends, you can find me at the local racing track.',
+                    matchScore: 78,
+                    profileImage: 'https://randomuser.me/api/portraits/men/22.jpg'
+                },
+                {
+                    id: 3,
+                    name: 'Emily Rodriguez',
+                    title: 'Product Manager & Sitar Player',
+                    skills: ['Product Management', 'Agile', 'User Stories', 'Roadmapping', 'Analytics', 'Market Research', 'Stakeholder Management', 'Sitar', 'Indian Classical Music'],
+                    lookingFor: 'Collaboration, Networking, UI/UX Design, Data Analysis, Music Teachers',
+                    bio: 'Product manager with experience leading cross-functional teams to deliver successful digital products. Seeking technical partners to build innovative solutions. Recently started learning sitar and looking for teachers or fellow enthusiasts.',
+                    matchScore: 92,
+                    profileImage: 'https://randomuser.me/api/portraits/women/65.jpg'
+                },
+                {
+                    id: 4,
+                    name: 'David Kim',
+                    title: 'Data Scientist & Motorcycle Rider',
+                    skills: ['Python', 'Machine Learning', 'Data Analysis', 'SQL', 'Visualization', 'TensorFlow', 'Statistical Modeling', 'Motorcycle Riding', 'Bike Maintenance'],
+                    lookingFor: 'Collaboration, Mentorship, Backend Development, Riding Groups',
+                    bio: 'Data scientist with a background in statistical analysis and machine learning algorithms. Looking to apply data science to solve real-world problems. Passionate about motorcycle riding and exploring new trails.',
+                    matchScore: 65,
+                    profileImage: 'https://randomuser.me/api/portraits/men/32.jpg'
+                },
+                {
+                    id: 5,
+                    name: 'Olivia Martinez',
+                    title: 'Digital Marketing Specialist & Pianist',
+                    skills: ['Digital Marketing', 'SEO', 'Content Strategy', 'Social Media', 'Analytics', 'Email Marketing', 'Growth Hacking', 'Piano', 'Classical Music'],
+                    lookingFor: 'Networking, Job Opportunities, Web Development, Music Collaboration',
+                    bio: 'Marketing specialist with expertise in digital campaigns and growth strategies. Interested in working with developers to create data-driven marketing solutions. Classically trained pianist looking to collaborate on music projects.',
+                    matchScore: 70,
+                    profileImage: 'https://randomuser.me/api/portraits/women/17.jpg'
+                },
+                {
+                    id: 6,
+                    name: 'James Wilson',
+                    title: 'Frontend Developer & Rally Driver',
+                    skills: ['HTML', 'CSS', 'JavaScript', 'React', 'Responsive Design', 'Tailwind CSS', 'Performance Optimization', 'Rally Driving', 'Car Navigation'],
+                    lookingFor: 'Collaboration, Mentorship, UI/UX Design, Backend Development, Racing Partners',
+                    bio: 'Frontend developer focused on creating beautiful, responsive user interfaces. Passionate about web performance and modern JavaScript frameworks. Amateur rally driver looking for navigation partners for upcoming events.',
+                    matchScore: 88,
+                    profileImage: 'https://randomuser.me/api/portraits/men/67.jpg'
+                },
+                {
+                    id: 7,
+                    name: 'Sophia Lee',
+                    title: 'DevOps Engineer & Drummer',
+                    skills: ['Docker', 'Kubernetes', 'AWS', 'CI/CD', 'Infrastructure as Code', 'Security', 'Monitoring', 'Drumming', 'Percussion', 'Band Management'],
+                    lookingFor: 'Collaboration, Full Stack Development, Cloud Architecture, Band Members',
+                    bio: 'DevOps engineer specializing in cloud infrastructure and automation. Looking to collaborate with developers to implement robust deployment pipelines. Drummer in a local band looking for new members or jam sessions.',
+                    matchScore: 72,
+                    profileImage: 'https://randomuser.me/api/portraits/women/90.jpg'
+                },
+                {
+                    id: 8,
+                    name: 'Ethan Brown',
+                    title: 'Mobile Developer & Mountain Biker',
+                    skills: ['React Native', 'Swift', 'Kotlin', 'Firebase', 'Mobile UI', 'App Performance', 'Offline-first Design', 'Mountain Biking', 'Trail Navigation'],
+                    lookingFor: 'UI/UX Design, Backend Development, Product Management, Biking Groups',
+                    bio: 'Mobile developer with expertise in cross-platform and native app development. Focused on creating seamless mobile experiences with excellent performance. Avid mountain biker looking for new trails and riding partners.',
+                    matchScore: 81,
+                    profileImage: 'https://randomuser.me/api/portraits/men/55.jpg'
+                },
+                {
+                    id: 9,
+                    name: 'Aisha Patel',
+                    title: 'Graphic Designer & Yoga Instructor',
+                    skills: ['Graphic Design', 'Illustration', 'Branding', 'Typography', 'Adobe Creative Suite', 'Yoga', 'Meditation', 'Wellness Coaching'],
+                    lookingFor: 'Collaboration, Web Development, Wellness Partnerships',
+                    bio: 'Creative graphic designer with a passion for visual storytelling and brand identity. Also a certified yoga instructor looking to combine design skills with wellness initiatives.',
+                    matchScore: 76,
+                    profileImage: 'https://randomuser.me/api/portraits/women/36.jpg'
+                },
+                {
+                    id: 10,
+                    name: 'Marcus Johnson',
+                    title: 'Blockchain Developer & Chess Player',
+                    skills: ['Solidity', 'Ethereum', 'Smart Contracts', 'Web3.js', 'DeFi', 'Chess', 'Strategy Games', 'Tournament Organization'],
+                    lookingFor: 'Blockchain Projects, Mentorship, Chess Tournaments',
+                    bio: 'Blockchain developer specializing in Ethereum-based applications and smart contracts. International chess player looking for local tournaments and practice partners.',
+                    matchScore: 83,
+                    profileImage: 'https://randomuser.me/api/portraits/men/41.jpg'
+                },
+                {
+                    id: 11,
+                    name: 'Leila Nguyen',
+                    title: 'AI Researcher & Salsa Dancer',
+                    skills: ['Machine Learning', 'Neural Networks', 'Computer Vision', 'NLP', 'Research Methods', 'Salsa Dancing', 'Choreography', 'Dance Instruction'],
+                    lookingFor: 'Research Collaboration, AI Ethics, Dance Partners',
+                    bio: 'AI researcher focused on ethical applications of machine learning in healthcare. Professional salsa dancer teaching classes on weekends and looking for performance partners.',
+                    matchScore: 89,
+                    profileImage: 'https://randomuser.me/api/portraits/women/75.jpg'
+                },
+                {
+                    id: 12,
+                    name: 'Carlos Mendez',
+                    title: 'Game Developer & Skateboarder',
+                    skills: ['Unity', 'C#', 'Game Design', '3D Modeling', 'Animation', 'Skateboarding', 'Street Art', 'Video Editing'],
+                    lookingFor: 'Game Projects, Art Collaboration, Skate Meetups',
+                    bio: 'Game developer creating indie titles with a focus on innovative mechanics and storytelling. Skateboarding enthusiast documenting urban skate culture through photography and video.',
+                    matchScore: 79,
+                    profileImage: 'https://randomuser.me/api/portraits/men/81.jpg'
+                }
+            ];
+
+            // Modal elements
+            // These variables are already declared in the DOMContentLoaded event listener
+            modalClose = document.getElementById('modalClose');
+
+            // Set up modal event listeners
+            modalClose.addEventListener('click', closeUserModal);
+            userProfileModal.addEventListener('click', function (e) {
+                if (e.target === userProfileModal) {
+                    closeUserModal();
+                }
+            });
+
+            modalConnectBtn.addEventListener('click', function () {
+                const userId = this.getAttribute('data-user-id');
+                if (userId) {
+                    connectWithUser(userId);
+                    this.textContent = 'Requested';
+                    this.disabled = true;
+                    this.classList.remove('btn-primary');
+                    this.classList.add('btn-outline');
+                }
+            });
+
+            modalMessageBtn.addEventListener('click', function () {
+                const userId = this.getAttribute('data-user-id');
+                if (userId) {
+                    // In a real app, this would redirect to messages with this user
+                    alert('Messaging feature coming soon!');
+                }
+            });
+
+            // Filter form submission
+            const filterForm = document.getElementById('filter-form');
+            filterForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                findMatches();
+            });
+
+            // Reset button click
+            filterForm.addEventListener('reset', function () {
+                setTimeout(findMatches, 0); // Execute after form reset completes
+            });
+
+            // Set up chat functionality
+            const chatInput = document.getElementById('chatInput');
+            const chatSendBtn = document.getElementById('chatSendBtn');
+            const chatMessages = document.getElementById('chatMessages');
+
+            // Store chat messages in localStorage
+            function initializeChats() {
+                if (!localStorage.getItem('chatMessages')) {
+                    localStorage.setItem('chatMessages', JSON.stringify({}));
+                }
+            }
+
+            // Send a message in the chat
+            function sendChatMessage(userId) {
+                const messageText = chatInput.value.trim();
+                if (!messageText) return;
+
+                const currentUser = JSON.parse(localStorage.getItem('currentUser')) || {};
+                const timestamp = new Date().toISOString();
+
+                // Create message object
+                const message = {
+                    id: Date.now().toString(),
+                    senderId: currentUser.id || 'current-user',
+                    receiverId: userId,
+                    text: messageText,
+                    timestamp: timestamp
+                };
+
+                // Add message to UI
+                addMessageToChat(message, true);
+
+                // Save message to localStorage
+                saveMessageToStorage(message);
+
+                // Clear input
+                chatInput.value = '';
+                chatInput.focus();
+            }
+
+            // Add a message to the chat UI
+            function addMessageToChat(message, isSent) {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('chat-message');
+                messageElement.classList.add(isSent ? 'chat-message-sent' : 'chat-message-received');
+                messageElement.textContent = message.text;
+
+                chatMessages.appendChild(messageElement);
+
+                // Scroll to bottom
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            // Save message to localStorage
+            function saveMessageToStorage(message) {
+                const chats = JSON.parse(localStorage.getItem('chatMessages')) || {};
+
+                // Create a unique conversation ID (combination of both user IDs)
+                const conversationId = [message.senderId, message.receiverId].sort().join('-');
+
+                // Initialize conversation if it doesn't exist
+                if (!chats[conversationId]) {
+                    chats[conversationId] = [];
+                }
+
+                // Add message to conversation
+                chats[conversationId].push(message);
+
+                // Save back to localStorage
+                localStorage.setItem('chatMessages', JSON.stringify(chats));
+            }
+
+            // Load messages for a specific user
+            function loadChatMessages(userId) {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser')) || {};
+                const currentUserId = currentUser.id || 'current-user';
+                const conversationId = [currentUserId, userId].sort().join('-');
+
+                const chats = JSON.parse(localStorage.getItem('chatMessages')) || {};
+                const conversation = chats[conversationId] || [];
+
+                // Clear previous messages
+                chatMessages.innerHTML = '';
+
+                if (conversation.length === 0) {
+                    // Show empty state message
+                    const emptyMessage = document.createElement('div');
+                    emptyMessage.classList.add('chat-message-info');
+                    emptyMessage.textContent = 'Start a conversation with this user';
+                    chatMessages.appendChild(emptyMessage);
+                } else {
+                    // Add messages to UI
+                    conversation.forEach(message => {
+                        const isSent = message.senderId === currentUserId;
+                        addMessageToChat(message, isSent);
+                    });
+                }
+            }
+
+            // Set up chat send button
+            chatSendBtn.addEventListener('click', function () {
+                const userId = modalMessageBtn.getAttribute('data-user-id');
+                sendChatMessage(userId);
+            });
+
+            // Set up chat input enter key
+            chatInput.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    const userId = modalMessageBtn.getAttribute('data-user-id');
+                    sendChatMessage(userId);
+                }
+            });
+
+            // Simple auth check function
+            function checkAuth() {
+                // For demo purposes, just check if we have a currentUser in localStorage
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser) {
+                    // Create a demo user if none exists
+                    const demoUser = {
+                        id: 'current-user',
+                        name: 'Demo User',
+                        title: 'Web Developer',
+                        skills: ['JavaScript', 'React', 'Node.js'],
+                        lookingFor: 'UI/UX Design, Project Management'
+                    };
+                    localStorage.setItem('currentUser', JSON.stringify(demoUser));
+                }
+                return true;
+            }
+
+            // Initialize chats
+            initializeChats();
+
+            // Check authentication
+            checkAuth();
+
+            // Initial match finding
+            findMatches();
+
+            function findMatches() {
+                // Show loading state with animation (very brief)
+                const loadingElement = document.getElementById('loading');
+                loadingElement.style.display = 'block';
+                loadingElement.classList.add('animate-fadeIn');
+                document.getElementById('no-matches').style.display = 'none';
+                document.getElementById('matches-grid').style.display = 'none';
+
+                // Get filter values
+                const skillsFilter = Array.from(document.getElementById('filter-skills').selectedOptions).map(option => option.value);
+                const lookingForFilter = document.getElementById('filter-looking-for').value;
+
+                // Get current user data for better matching
+                const currentUser = JSON.parse(localStorage.getItem('currentUser')) || {};
+
+                // Immediately process matches without artificial delay
+                // Filter users based on criteria
+                let filteredUsers = [...sampleUsers];
+
+                // Apply explicit filters first for faster processing
+                if (skillsFilter.length > 0) {
+                    filteredUsers = filteredUsers.filter(user => {
+                        return skillsFilter.some(skill => user.skills.includes(skill));
+                    });
+                }
+
+                if (lookingForFilter) {
+                    filteredUsers = filteredUsers.filter(user => {
+                        return user.lookingFor.includes(lookingForFilter);
+                    });
+                }
+
+                // Calculate match scores based on user requirements
+                filteredUsers = filteredUsers.map(user => {
+                    // Start with base score
+                    let score = 50;
+
+                    // Skill match scoring
+                    if (skillsFilter.length > 0) {
+                        // Calculate percentage of requested skills the user has
+                        const matchedSkills = skillsFilter.filter(skill => user.skills.includes(skill));
+                        const skillMatchPercentage = (matchedSkills.length / skillsFilter.length) * 100;
+
+                        // Add up to 30 points based on skill match percentage
+                        score += Math.min(30, skillMatchPercentage * 0.3);
+                    } else if (currentUser.lookingFor) {
+                        // If no specific skills selected but user has preferences
+                        const matchedSkills = user.skills.filter(skill =>
+                            currentUser.lookingFor.includes(skill));
+                        if (matchedSkills.length > 0) {
+                            score += 15;
+                        }
+                    }
+
+                    // Looking for match scoring
+                    if (lookingForFilter && user.lookingFor.includes(lookingForFilter)) {
+                        score += 20;
+                    } else if (currentUser.skills && currentUser.skills.length > 0) {
+                        // Check if user is looking for skills the current user has
+                        const userLookingForArray = user.lookingFor.split(', ');
+                        const matchedLookingFor = userLookingForArray.filter(item =>
+                            currentUser.skills.includes(item));
+                        if (matchedLookingFor.length > 0) {
+                            score += 15;
+                        }
+                    }
+
+                    // Ensure score is within 0-100 range
+                    score = Math.max(0, Math.min(100, score));
+
+                    // Update user object with calculated score
+                    return {
+                        ...user,
+                        matchScore: Math.round(score)
+                    };
+                });
+
+                // Sort by match score
+                filteredUsers.sort((a, b) => b.matchScore - a.matchScore);
+
+                // Hide loading state immediately
+                loadingElement.style.display = 'none';
+
+                if (filteredUsers.length === 0) {
+                    // Show no matches state with animation
+                    const noMatchesElement = document.getElementById('no-matches');
+                    noMatchesElement.style.display = 'block';
+                    noMatchesElement.classList.add('animate-fadeIn');
+                } else {
+                    // Show matches grid
+                    const matchesGrid = document.getElementById('matches-grid');
+                    matchesGrid.style.display = 'grid';
+                    matchesGrid.innerHTML = '';
+                    matchesGrid.classList.add('animate-fadeIn');
+
+                    // Create match cards with staggered animation (faster)
+                    filteredUsers.forEach((user, index) => {
+                        const matchCard = createMatchCard(user, skillsFilter);
+                        matchCard.style.animationDelay = `${index * 0.05}s`; // Faster staggering
+                        matchCard.classList.add('animate-fadeIn');
+                        matchesGrid.appendChild(matchCard);
+                    });
+                }
+            }
+
+            function createMatchCard(user, highlightSkills = []) {
+                const card = document.createElement('div');
+                card.className = 'match-card';
+
+                // Create avatar content (image or initials)
+                let avatarContent = '';
+                if (user.profileImage) {
+                    avatarContent = `<img src="${user.profileImage}" alt="${user.name}" class="avatar-img">`;
+                } else {
+                    const nameParts = user.name.split(' ');
+                    const initials = nameParts.length > 1
+                        ? `${nameParts[0][0]}${nameParts[1][0]}`
+                        : nameParts[0][0];
+                    avatarContent = initials;
+                }
+
+                // Create skills HTML
+                const skillsHTML = user.skills.map(skill => {
+                    const isHighlighted = highlightSkills.includes(skill) ? 'highlight' : '';
+                    return `<span class="match-skill ${isHighlighted}">${skill}</span>`;
+                }).join('');
+
+                // Determine match score color class based on score
+                let scoreColorClass = '';
+                if (user.matchScore >= 85) {
+                    scoreColorClass = 'text-success';
+                } else if (user.matchScore >= 70) {
+                    scoreColorClass = 'text-primary';
+                } else if (user.matchScore >= 50) {
+                    scoreColorClass = 'text-warning';
+                } else {
+                    scoreColorClass = 'text-muted';
+                }
+
+                card.innerHTML = `
+                    <div class="match-header">
+                        <div class="match-avatar">${avatarContent}</div>
+                        <div class="match-info">
+                            <h3 class="match-name">${user.name}</h3>
+                            <p class="match-title">${user.title}</p>
+                        </div>
+                    </div>
+                    <div class="match-content">
+                        <div class="match-section">
+                            <p>${user.bio.substring(0, 100)}${user.bio.length > 100 ? '...' : ''}</p>
+                        </div>
+                        <div class="match-section">
+                            <h4 class="match-section-title">Skills</h4>
+                            <div class="match-skills">
+                                ${skillsHTML}
+                            </div>
+                        </div>
+                        <div class="match-section">
+                            <h4 class="match-section-title">Looking For</h4>
+                            <p>${user.lookingFor}</p>
+                        </div>
+                    </div>
+                    <div class="match-footer">
+                        <div class="match-score">
+                            <span class="match-percentage ${scoreColorClass}">${user.matchScore}%</span>
+                            <span class="match-label">Match</span>
+                        </div>
+                        <div class="match-actions">
+                            <button class="btn btn-primary btn-sm connect-btn" data-user-id="${user.id}">Connect</button>
+                            <button class="btn btn-success btn-sm message-btn" data-user-id="${user.id}">Message</button>
+                            <button class="btn btn-outline btn-sm view-profile-btn">View Profile</button>
+                        </div>
+                    </div>
+                `;
+
+                // Add connect button event listener
+                const connectBtn = card.querySelector('.connect-btn');
+                connectBtn.addEventListener('click', function (e) {
+                    e.stopPropagation(); // Prevent card click event
+                    const userId = this.getAttribute('data-user-id');
+                    connectWithUser(userId);
+                });
+
+                // Add message button event listener
+                const messageBtn = card.querySelector('.message-btn');
+                messageBtn.addEventListener('click', function (e) {
+                    e.stopPropagation(); // Prevent card click event
+                    const userId = this.getAttribute('data-user-id');
+                    openChatWithUser(user);
+                });
+
+                // Add view profile button event listener
+                const viewProfileBtn = card.querySelector('.view-profile-btn');
+                viewProfileBtn.addEventListener('click', function (e) {
+                    e.stopPropagation(); // Prevent card click event
+                    openUserModal(user);
+                });
+
+                // Add click event to open user profile modal
+                card.addEventListener('click', function () {
+                    openUserModal(user);
+                });
+
+                return card;
+            }
+
+            function openChatWithUser(user) {
+                // Open the user modal with chat section visible
+                openUserModal(user, [], true);
+
+                // Load chat messages
+                setTimeout(() => {
+                    loadChatMessages(user.id);
+                }, 100);
+            }
+
+            function openUserModal(user, highlightSkills = [], showChat = false) {
+                // Get tab elements
+                const profileTabBtn = document.getElementById('profileTabBtn');
+                const chatTabBtn = document.getElementById('chatTabBtn');
+                const profileTabContent = document.getElementById('profileTabContent');
+                const chatTabContent = document.getElementById('chatTabContent');
+
+                // Set user details in modal with animation
+                modalUserName.textContent = user.name;
+                modalUserTitle.textContent = user.title;
+
+                // Set avatar (image or initials)
+                if (user.profileImage) {
+                    // If user has a profile image
+                    modalAvatar.innerHTML = `<img src="${user.profileImage}" alt="${user.name}" class="avatar-img">`;
+                    modalAvatar.style.backgroundColor = 'transparent';
+                } else {
+                    // Set avatar initials with random background color based on user id
+                    const nameParts = user.name.split(' ');
+                    const initials = nameParts.length > 1
+                        ? `${nameParts[0][0]}${nameParts[1][0]}`
+                        : nameParts[0][0];
+                    modalAvatar.textContent = initials;
+
+                    // Generate a consistent color based on user id
+                    const colors = ['#4a00e0', '#8e2de2', '#2d9ee2', '#e22d9e', '#e2a92d', '#2de254'];
+                    const colorIndex = parseInt(user.id) % colors.length;
+                    modalAvatar.style.backgroundColor = colors[colorIndex];
+                    modalAvatar.style.color = '#ffffff';
+                }
+
+                // Set up tab switching
+                profileTabBtn.addEventListener('click', function () {
+                    profileTabBtn.classList.add('active');
+                    chatTabBtn.classList.remove('active');
+                    profileTabContent.style.display = 'block';
+                    chatTabContent.style.display = 'none';
+                });
+
+                chatTabBtn.addEventListener('click', function () {
+                    chatTabBtn.classList.add('active');
+                    profileTabBtn.classList.remove('active');
+                    chatTabContent.style.display = 'block';
+                    profileTabContent.style.display = 'none';
+
+                    // Load chat messages when switching to chat tab
+                    loadChatMessages(user.id);
+                });
+
+                // Show the appropriate tab
+                if (showChat) {
+                    chatTabBtn.click();
+                    // Focus on chat input
+                    setTimeout(() => {
+                        const chatInput = document.getElementById('chatInput');
+                        if (chatInput) chatInput.focus();
+                    }, 400);
+                } else {
+                    profileTabBtn.click();
+                }
+
+                // Set bio and looking for with animation
+                modalUserBio.textContent = user.bio;
+                modalUserBio.classList.add('animate-fadeIn');
+                modalUserBio.style.animationDelay = '0.1s';
+
+                modalUserLookingFor.textContent = user.lookingFor;
+                modalUserLookingFor.classList.add('animate-fadeIn');
+                modalUserLookingFor.style.animationDelay = '0.2s';
+
+                // Clear and populate skills with staggered animation
+                modalUserSkills.innerHTML = '';
+                user.skills.forEach((skill, index) => {
+                    const skillEl = document.createElement('span');
+                    skillEl.className = 'modal-skill';
+
+                    // Highlight skills based on different criteria
+                    if (highlightSkills.includes(skill)) {
+                        skillEl.classList.add('highlight'); // Skills from filter
+                    } else if (currentUser.lookingFor && currentUser.lookingFor.includes(skill)) {
+                        skillEl.classList.add('highlight'); // Skills matching current user's interests
+                    }
+
+                    skillEl.textContent = skill;
+                    skillEl.classList.add('animate-fadeIn');
+                    skillEl.style.animationDelay = `${0.3 + (index * 0.05)}s`;
+                    modalUserSkills.appendChild(skillEl);
+                });
+
+                // Set user ID for connect and message buttons
+                modalConnectBtn.setAttribute('data-user-id', user.id);
+                modalMessageBtn.setAttribute('data-user-id', user.id);
+
+                // Add animation to buttons
+                modalConnectBtn.classList.add('animate-fadeIn');
+                modalConnectBtn.style.animationDelay = '0.5s';
+                modalMessageBtn.classList.add('animate-fadeIn');
+                modalMessageBtn.style.animationDelay = '0.6s';
+
+                // Check if already connected
+                const userData = JSON.parse(localStorage.getItem('userData')) || {};
+                if (userData.connections && userData.connections.includes(user.id)) {
+                    modalConnectBtn.textContent = 'Connected';
+                    modalConnectBtn.disabled = true;
+                    modalConnectBtn.classList.remove('btn-primary');
+                    modalConnectBtn.classList.add('btn-outline');
+                } else {
+                    modalConnectBtn.textContent = 'Connect';
+                    modalConnectBtn.disabled = false;
+                    modalConnectBtn.classList.remove('btn-outline');
+                    modalConnectBtn.classList.add('btn-primary');
+                }
+
+                // Show modal with animation
+                userProfileModal.classList.add('active');
+            }
+
+            function closeUserModal() {
+                userProfileModal.classList.remove('active');
+            }
+
+            function connectWithUser(userId) {
+                // Get user data
+                const userData = JSON.parse(localStorage.getItem('userData')) || {};
+
+                // Initialize connections array if it doesn't exist
+                if (!userData.connections) {
+                    userData.connections = [];
+                }
+
+                // Check if already connected
+                if (userData.connections.includes(parseInt(userId))) {
+                    alert('You are already connected with this user!');
+                    return;
+                }
+
+                // Add connection
+                userData.connections.push(parseInt(userId));
+
+                // Save updated user data
+                localStorage.setItem('userData', JSON.stringify(userData));
+
+                // Show success message
+                alert('Connection request sent successfully!');
+
+                // Update button state
+                const connectBtn = document.querySelector(`.connect-btn[data-user-id="${userId}"]`);
+                if (connectBtn) {
+                    connectBtn.textContent = 'Requested';
+                    connectBtn.disabled = true;
+                    connectBtn.classList.remove('btn-primary');
+                    connectBtn.classList.add('btn-outline');
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
